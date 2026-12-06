@@ -267,59 +267,69 @@ export default function Home() {
 
 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
-<div className="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold text-gray-800 bg-white border border-gray-200 mb-6 shadow-sm">
+<div className="inline-flex items-center rounded-full px-3.5 py-1 text-sm font-semibold text-gray-800 bg-white border border-gray-200 mb-6 shadow-sm">
 
-        ¿Suena familiar?
+        Lo que fabricamos
 
       </div>
 
 <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-16 max-w-3xl mx-auto">
 
-        Cuando la manufactura falla, <br/><span className="text-red-600">todo se detiene.</span>
+        Fabricación real, <br/><span className="text-red-600">lista para producir.</span>
 
 </h2>
 
 <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
 
-<div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 text-left hover:shadow-md transition-shadow">
+<div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 text-left hover:shadow-md transition-shadow">
 
-<div className="h-48 bg-gray-100 rounded-2xl mb-6 overflow-hidden relative">
+<div className="h-60 sm:h-72 bg-white rounded-2xl mb-6 overflow-hidden relative border border-gray-100">
 
-<img alt="Falta de Precisión" className="w-full h-full object-cover" src="/falta_precision.jpg"/>
-
-</div>
-
-<div className="flex items-center gap-3">
-
-<div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500">
-
-<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+<img alt="Fabricación de Maquinaria Industrial" className="w-full h-full object-cover" src="/maquinaria_fabricada_portada.jpg"/>
 
 </div>
 
-<h3 className="text-xl font-bold text-gray-900">Piezas fuera de tolerancia</h3>
+<div className="flex items-start gap-3.5">
 
+<div className="w-10 h-10 shrink-0 rounded-full bg-red-50 flex items-center justify-center text-red-600 mt-0.5">
+
+<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+
+</div>
+
+<div>
+<h3 className="text-xl font-bold text-gray-900">Fabricación de Maquinaria</h3>
+<p className="text-sm text-gray-500 mt-1.5 leading-relaxed">
+Equipos especiales, dispositivos de precisión y maquinaria industrial fabricada a medida para tu línea de producción.
+</p>
 </div>
 
 </div>
 
-<div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 text-left hover:shadow-md transition-shadow">
+</div>
 
-<div className="h-48 bg-gray-100 rounded-2xl mb-6 overflow-hidden relative">
+<div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 text-left hover:shadow-md transition-shadow">
 
-<img alt="Desgaste" className="w-full h-full object-cover" src="/desgaste_piezas.jpg"/>
+<div className="h-60 sm:h-72 bg-white rounded-2xl mb-6 overflow-hidden relative flex items-center justify-center p-3 border border-gray-100">
+
+<img alt="Mobiliario y Equipos en Acero Inoxidable" className="w-full h-full object-contain" src="/mobiliario_inox_portada.jpg"/>
 
 </div>
 
-<div className="flex items-center gap-3">
+<div className="flex items-start gap-3.5">
 
-<div className="w-10 h-10 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-500">
+<div className="w-10 h-10 shrink-0 rounded-full bg-slate-100 flex items-center justify-center text-slate-800 mt-0.5">
 
-<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
 
 </div>
 
-<h3 className="text-xl font-bold text-gray-900">Desgaste prematuro</h3>
+<div>
+<h3 className="text-xl font-bold text-gray-900">Mobiliario y Equipos en Inox</h3>
+<p className="text-sm text-gray-500 mt-1.5 leading-relaxed">
+Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y metal diseñadas para durar.
+</p>
+</div>
 
 </div>
 
@@ -329,15 +339,15 @@ export default function Home() {
 
 <div className="mt-12 flex flex-wrap justify-center gap-3 max-w-3xl mx-auto">
 
-<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-600 shadow-sm"><span className="text-red-500 mr-1.5 text-xs font-bold">X</span> Entregas tardías</span>
+<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 shadow-sm"><span className="text-emerald-600 mr-1.5 text-xs font-bold">✓</span> Fabricación a medida</span>
 
-<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-600 shadow-sm"><span className="text-red-500 mr-1.5 text-xs font-bold">X</span> Procesos Obsoletos</span>
+<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 shadow-sm"><span className="text-emerald-600 mr-1.5 text-xs font-bold">✓</span> Acero Inoxidable 304 / 316</span>
 
-<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-600 shadow-sm"><span className="text-red-500 mr-1.5 text-xs font-bold">X</span> Sin automatización</span>
+<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 shadow-sm"><span className="text-emerald-600 mr-1.5 text-xs font-bold">✓</span> Maquinaria Industrial</span>
 
-<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-600 shadow-sm"><span className="text-red-500 mr-1.5 text-xs font-bold">X</span> Materiales incorrectos</span>
+<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 shadow-sm"><span className="text-emerald-600 mr-1.5 text-xs font-bold">✓</span> Estructuras Metálicas</span>
 
-<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-600 shadow-sm"><span className="text-red-500 mr-1.5 text-xs font-bold">X</span> Producción limitada</span>
+<span className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 shadow-sm"><span className="text-emerald-600 mr-1.5 text-xs font-bold">✓</span> Precisión CNC</span>
 
 </div>
 
@@ -403,15 +413,15 @@ export default function Home() {
 
 <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-yellow-400 mb-6 border border-white/10 shadow-sm">
 
-<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
 
 </div>
 
-<h3 className="text-xl font-bold mb-4">Diseño e Impresión 3D</h3>
+<h3 className="text-xl font-bold mb-4">Proyectos y Fabricaciones en Acero Inoxidable</h3>
 
 <p className="text-gray-400 text-base leading-relaxed">
 
-            De la idea al prototipo funcional en días, no semanas.
+            Confección de piezas, muebles y estructuras metálicas, tanto en acero inoxidable como en otros tipos de acero.
 
           </p>
 
