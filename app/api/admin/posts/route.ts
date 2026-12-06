@@ -1,57 +1,50 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import {
+  callAdminEdge,
+  fetchPublicPosts,
+  getAdminCookieToken,
+} from "@/lib/supabaseGallery";
 
-const customPostsPath = path.join(process.cwd(), "data", "customPosts.json");
-
-function getCustomPosts() {
-  try {
-    if (!fs.existsSync(customPostsPath)) {
-      fs.writeFileSync(customPostsPath, JSON.stringify([], null, 2));
-      return [];
-    }
-    const data = fs.readFileSync(customPostsPath, "utf-8");
-    return JSON.parse(data);
-  } catch (err) {
-    console.error("Error reading customPosts.json:", err);
-    return [];
-  }
-}
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const posts = getCustomPosts();
-  return NextResponse.json({ success: true, posts });
+  try {
+    const posts = await fetchPublicPosts();
+    return NextResponse.json(
+      { success: true, posts },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err: any) {
+    console.error("Error loading posts:", err);
+    return NextResponse.json(
+      { success: false, error: err?.message || "Error al cargar las fotos", posts: [] },
+      { status: 500 }
+    );
+  }
 }
 
 export async function DELETE(req: Request) {
   try {
+    const token = await getAdminCookieToken();
+    if (!token) {
+      return NextResponse.json(
+        { success: false, error: "Sesión expirada. Vuelve a ingresar tu PIN." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await req.json();
     if (!id) {
-      return NextResponse.json({ error: "Falta el ID del post" }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Falta el ID del post" }, { status: 400 });
     }
 
-    const posts = getCustomPosts();
-    const postToDelete = posts.find((p: any) => p.id === id);
-    const updatedPosts = posts.filter((p: any) => p.id !== id);
-
-    fs.writeFileSync(customPostsPath, JSON.stringify(updatedPosts, null, 2));
-
-    // Delete image file from disk if in gallery_uploads
-    if (postToDelete && postToDelete.image && postToDelete.image.startsWith("/gallery_uploads/")) {
-      const filename = postToDelete.image.replace("/gallery_uploads/", "");
-      const filePath = path.join(process.cwd(), "public", "gallery_uploads", filename);
-      if (fs.existsSync(filePath)) {
-        try {
-          fs.unlinkSync(filePath);
-        } catch (unlinkErr) {
-          console.warn("Could not delete file:", filePath, unlinkErr);
-        }
-      }
-    }
-
-    return NextResponse.json({ success: true, remaining: updatedPosts.length });
+    const { status, data } = await callAdminEdge("delete-post", { id }, token);
+    return NextResponse.json(data, { status });
   } catch (error: any) {
     console.error("Error deleting post:", error);
-    return NextResponse.json({ error: error.message || "Error al eliminar" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: error?.message || "Error al eliminar la foto" },
+      { status: 500 }
+    );
   }
 }

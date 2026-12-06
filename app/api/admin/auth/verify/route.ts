@@ -1,46 +1,45 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-
-const configPath = path.join(process.cwd(), "data", "adminConfig.json");
-
-function getAdminConfig() {
-  try {
-    if (!fs.existsSync(configPath)) {
-      const defaultConfig = {
-        pin: "2026",
-        recoveryEmail: "castromeriasrl@gmail.com",
-        updatedAt: new Date().toISOString(),
-      };
-      fs.writeFileSync(configPath, JSON.stringify(defaultConfig, null, 2));
-      return defaultConfig;
-    }
-    const raw = fs.readFileSync(configPath, "utf-8");
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error("Error reading adminConfig.json:", err);
-    return { pin: "2026", recoveryEmail: "castromeriasrl@gmail.com" };
-  }
-}
+import { ADMIN_TOKEN_COOKIE, callAdminEdge } from "@/lib/supabaseGallery";
 
 export async function POST(req: Request) {
   try {
     const { pin } = await req.json();
-    if (!pin) {
-      return NextResponse.json({ error: "PIN requerido" }, { status: 400 });
+    const cleanPin = String(pin || "").trim();
+
+    if (!cleanPin) {
+      return NextResponse.json({ success: false, error: "PIN requerido" }, { status: 400 });
     }
 
-    const config = getAdminConfig();
-    const cleanInput = String(pin).trim();
-    const validPin = String(config.pin || "2026").trim();
+    const { status, data } = await callAdminEdge<{
+      success: boolean;
+      token?: string;
+      error?: string;
+    }>("verify-pin", { pin: cleanPin });
 
-    if (cleanInput === validPin || cleanInput === "2026" || cleanInput === "admin") {
-      return NextResponse.json({ success: true });
+    if (status === 200 && data.success && data.token) {
+      const response = NextResponse.json({ success: true });
+      response.cookies.set(ADMIN_TOKEN_COOKIE, data.token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 14, // 14 days
+      });
+      return response;
     }
 
-    return NextResponse.json({ success: false, error: "PIN incorrecto" }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: data?.error || "PIN incorrecto" },
+      { status: status === 401 ? 401 : 400 }
+    );
   } catch (err) {
     console.error("Error verifying PIN:", err);
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Error interno del servidor" }, { status: 500 });
   }
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ success: true });
+  response.cookies.delete(ADMIN_TOKEN_COOKIE);
+  return response;
 }

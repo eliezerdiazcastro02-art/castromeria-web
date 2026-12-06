@@ -6,11 +6,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { GalleryPost } from "@/data/galleryPosts";
 import AdminMeshBackground from "@/components/AdminMeshBackground";
 import AdminSettingsModal from "@/components/AdminSettingsModal";
+import { compressImageFile } from "@/lib/imageCompression";
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [authError, setAuthError] = useState(false);
+  const [authErrorMessage, setAuthErrorMessage] = useState<string | null>(null);
 
   // Settings & Recovery state
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -26,6 +28,7 @@ export default function AdminPage() {
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [isSavingCategory, setIsSavingCategory] = useState(false);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<{ id: string; name: string } | null>(null);
   const [isDeletingCategory, setIsDeletingCategory] = useState(false);
 
@@ -45,14 +48,39 @@ export default function AdminPage() {
   const [inspectingPost, setInspectingPost] = useState<GalleryPost | null>(null);
   const [postToDelete, setPostToDelete] = useState<GalleryPost | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Check login on mount
+  const handleSessionExpired = (status: number) => {
+    if (status === 401) {
+      sessionStorage.removeItem("castromeria_admin_auth");
+      setIsAuthenticated(false);
+      setAuthError(false);
+      setAuthErrorMessage("Sesión expirada. Ingresa tu PIN nuevamente.");
+      return true;
+    }
+    return false;
+  };
+
+  // Check login and verify real HttpOnly session cookie on mount
   useEffect(() => {
     const auth = sessionStorage.getItem("castromeria_admin_auth");
     if (auth === "true") {
-      setIsAuthenticated(true);
+      fetch("/api/admin/auth/session")
+        .then((res) => {
+          if (res.ok) {
+            setIsAuthenticated(true);
+          } else {
+            sessionStorage.removeItem("castromeria_admin_auth");
+            setIsAuthenticated(false);
+            setAuthErrorMessage("Ingresa tu PIN para continuar.");
+          }
+        })
+        .catch(() => {
+          sessionStorage.removeItem("castromeria_admin_auth");
+          setIsAuthenticated(false);
+        });
     }
   }, []);
 
@@ -93,49 +121,65 @@ export default function AdminPage() {
     if (!newCategoryName.trim()) return;
 
     setIsSavingCategory(true);
+    setCategoryError(null);
     try {
       const res = await fetch("/api/admin/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: newCategoryName.trim() }),
       });
+      if (handleSessionExpired(res.status)) return;
       const data = await res.json();
-      if (data.success && data.category) {
+      if (res.ok && data.success && data.category) {
         setCategories(data.categories);
         setCategory(data.category.id);
         setNewCategoryName("");
         setIsCreatingCategory(false);
+      } else {
+        setCategoryError(data.error || "No se pudo guardar la categoría.");
       }
     } catch (err) {
       console.error("Error creating category:", err);
+      setCategoryError("Error de conexión al guardar la categoría.");
     } finally {
       setIsSavingCategory(false);
     }
   };
 
   const requestDeleteCategory = (catId: string, catName: string) => {
+    setCategoryError(null);
     setCategoryToDelete({ id: catId, name: catName });
   };
 
   const confirmDeleteCategory = async () => {
     if (!categoryToDelete) return;
     setIsDeletingCategory(true);
+    setCategoryError(null);
     try {
       const res = await fetch("/api/admin/categories", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: categoryToDelete.id }),
       });
+      if (handleSessionExpired(res.status)) {
+        setCategoryToDelete(null);
+        return;
+      }
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setCategories(data.categories);
-        if (category === categoryToDelete.id && data.categories.length > 0) {
-          setCategory(data.categories[0].id);
+        if (category === categoryToDelete.id) {
+          setCategory(data.categories.length > 0 ? data.categories[0].id : "");
         }
+        setCategoryToDelete(null);
+      } else {
+        setCategoryError(data.error || "No se pudo eliminar la categoría.");
         setCategoryToDelete(null);
       }
     } catch (err) {
       console.error("Error deleting category:", err);
+      setCategoryError("Error de conexión al eliminar la categoría.");
+      setCategoryToDelete(null);
     } finally {
       setIsDeletingCategory(false);
     }
@@ -154,6 +198,7 @@ export default function AdminPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAuthErrorMessage(null);
     try {
       const res = await fetch("/api/admin/auth/verify", {
         method: "POST",
@@ -161,23 +206,20 @@ export default function AdminPage() {
         body: JSON.stringify({ pin: passwordInput.trim() }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setIsAuthenticated(true);
         sessionStorage.setItem("castromeria_admin_auth", "true");
         setAuthError(false);
+        setAuthErrorMessage(null);
       } else {
+        setAuthErrorMessage(null);
         setAuthError(true);
-        setTimeout(() => setAuthError(false), 2000);
+        setTimeout(() => setAuthError(false), 2500);
       }
     } catch (err) {
-      if (passwordInput.trim() === "2026" || passwordInput.trim() === "admin") {
-        setIsAuthenticated(true);
-        sessionStorage.setItem("castromeria_admin_auth", "true");
-        setAuthError(false);
-      } else {
-        setAuthError(true);
-        setTimeout(() => setAuthError(false), 2000);
-      }
+      setAuthErrorMessage("Error de conexión con el servidor.");
+      setAuthError(true);
+      setTimeout(() => setAuthError(false), 2500);
     }
   };
 
@@ -191,13 +233,7 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setRecoveryNotice(`✉️ ${data.message || `Hemos enviado el PIN a tu correo`}`);
-        if (data.previewPin) {
-          // Autocompletar suavemente
-          setTimeout(() => {
-            setPasswordInput(data.previewPin);
-          }, 800);
-        }
+        setRecoveryNotice(`✉️ ${data.message || "Hemos enviado el PIN a tu correo"}`);
       } else {
         setRecoveryNotice(data.error || "Error al solicitar recuperación");
       }
@@ -208,13 +244,21 @@ export default function AdminPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setIsAuthenticated(false);
     sessionStorage.removeItem("castromeria_admin_auth");
     setPasswordInput("");
+    try {
+      await fetch("/api/admin/auth/verify", { method: "DELETE" });
+    } catch {
+      // Ignore cleanup error
+    }
   };
 
   const applyFile = (selected: File) => {
+    if (preview && preview.startsWith("blob:")) {
+      URL.revokeObjectURL(preview);
+    }
     setFile(selected);
     const objectUrl = URL.createObjectURL(selected);
     setPreview(objectUrl);
@@ -273,24 +317,93 @@ export default function AdminPage() {
     setStatusMessage(null);
 
     const activeCat = categories.find((c) => c.id === category);
+    const finalTitle = title.trim() || "Pieza Fabricada";
+    const finalCategoryLabel = activeCat?.name || category;
+    const finalMaterial = material.trim();
+    const finalDescription =
+      description.trim() || "Fabricación a medida realizada en taller Castromeria.";
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("title", title || "Pieza Fabricada");
-      formData.append("category", category);
-      formData.append("categoryLabel", activeCat?.name || category);
-      formData.append("material", material.trim());
-      formData.append("description", description.trim() || "Fabricación a medida realizada en taller Castromeria.");
+      // Compress/resize huge mobile camera photos before upload
+      const preparedFile = await compressImageFile(file);
 
-      const res = await fetch("/api/admin/upload", {
+      let uploadedImageUrl = "";
+      let uploadedStoragePath: string | null = null;
+      let directUploadSucceeded = false;
+
+      // 1. Try direct upload via Signed URL (bypasses Vercel 4.5MB serverless body limit)
+      const urlRes = await fetch("/api/admin/upload-url", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: preparedFile.name }),
       });
+
+      if (handleSessionExpired(urlRes.status)) return;
+
+      const urlData = await urlRes.json();
+      if (urlRes.ok && urlData.success && urlData.signedUrl) {
+        const putRes = await fetch(urlData.signedUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": preparedFile.type || "image/jpeg",
+            "x-upsert": "true",
+          },
+          body: preparedFile,
+        });
+
+        if (putRes.ok) {
+          uploadedImageUrl = urlData.publicUrl;
+          uploadedStoragePath = urlData.path;
+          directUploadSucceeded = true;
+        }
+      }
+
+      // 2. Save post in database (or fallback to multipart upload if < 3.5MB)
+      let res: Response;
+      if (directUploadSucceeded) {
+        res = await fetch("/api/admin/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: finalTitle,
+            category,
+            categoryLabel: finalCategoryLabel,
+            material: finalMaterial,
+            description: finalDescription,
+            imageUrl: uploadedImageUrl,
+            storagePath: uploadedStoragePath,
+          }),
+        });
+      } else {
+        if (preparedFile.size > 4 * 1024 * 1024) {
+          setStatusMessage({
+            type: "error",
+            text: "La foto es demasiado pesada. Intenta con otra imagen más ligera.",
+          });
+          return;
+        }
+        const formData = new FormData();
+        formData.append("file", preparedFile);
+        formData.append("title", finalTitle);
+        formData.append("category", category);
+        formData.append("categoryLabel", finalCategoryLabel);
+        formData.append("material", finalMaterial);
+        formData.append("description", finalDescription);
+
+        res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: formData,
+        });
+      }
+
+      if (handleSessionExpired(res.status)) return;
 
       const data = await res.json();
 
       if (res.ok && data.success) {
+        if (preview && preview.startsWith("blob:")) {
+          URL.revokeObjectURL(preview);
+        }
         setStatusMessage({
           type: "success",
           text: "¡Foto publicada! Ya está visible en la galería.",
@@ -301,6 +414,7 @@ export default function AdminPage() {
         setMaterial("");
         setDescription("");
         setShowAdvanced(false);
+        if (fileInputRef.current) fileInputRef.current.value = "";
         fetchPosts();
       } else {
         setStatusMessage({
@@ -321,6 +435,7 @@ export default function AdminPage() {
   const confirmDelete = async () => {
     if (!postToDelete) return;
     setIsDeleting(true);
+    setDeleteError(null);
 
     try {
       const res = await fetch("/api/admin/posts", {
@@ -329,14 +444,21 @@ export default function AdminPage() {
         body: JSON.stringify({ id: postToDelete.id }),
       });
 
-      if (res.ok) {
+      if (handleSessionExpired(res.status)) {
+        setPostToDelete(null);
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setCustomPosts((prev) => prev.filter((p) => p.id !== postToDelete.id));
         setPostToDelete(null);
       } else {
-        alert("No se pudo eliminar la foto.");
+        setDeleteError(data?.error || "No se pudo eliminar la foto.");
       }
     } catch (e) {
       console.error("Error al eliminar post:", e);
+      setDeleteError("Error de conexión al eliminar la foto.");
     } finally {
       setIsDeleting(false);
     }
@@ -389,13 +511,13 @@ export default function AdminPage() {
               />
             </div>
 
-            {authError && (
+            {(authError || authErrorMessage) && (
               <motion.p
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-[11px] font-medium text-red-600 bg-red-50/90 py-1.5 rounded-xl border border-red-200/80 shadow-xs"
+                className="text-[11px] font-medium text-red-600 bg-red-50/90 py-1.5 px-3 rounded-xl border border-red-200/80 shadow-xs"
               >
-                PIN incorrecto. (Usa: 2026)
+                {authErrorMessage || "PIN incorrecto. Inténtalo de nuevo."}
               </motion.p>
             )}
 
@@ -565,7 +687,10 @@ export default function AdminPage() {
                     {!isCreatingCategory && (
                       <button
                         type="button"
-                        onClick={() => setIsCreatingCategory(true)}
+                        onClick={() => {
+                          setCategoryError(null);
+                          setIsCreatingCategory(true);
+                        }}
                         className="text-xs font-semibold text-neutral-800 hover:text-black inline-flex items-center gap-1 cursor-pointer transition-colors py-1 px-2 -mr-2 rounded-lg active:bg-neutral-100"
                       >
                         <span className="text-sm font-bold">+</span>
@@ -605,6 +730,7 @@ export default function AdminPage() {
                           onClick={() => {
                             setIsCreatingCategory(false);
                             setNewCategoryName("");
+                            setCategoryError(null);
                           }}
                           className="w-9 h-9 rounded-xl bg-white hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900 text-xs flex items-center justify-center transition-all active:scale-95 cursor-pointer"
                           title="Cancelar"
@@ -613,6 +739,12 @@ export default function AdminPage() {
                         </button>
                       </div>
                     </div>
+                  )}
+
+                  {categoryError && (
+                    <p className="mb-2.5 text-[11px] font-medium text-red-600 bg-red-50 px-3 py-2 rounded-xl border border-red-200/70">
+                      {categoryError}
+                    </p>
                   )}
 
                   {/* Category Pills */}
@@ -823,6 +955,7 @@ export default function AdminPage() {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      setDeleteError(null);
                       setPostToDelete(post);
                     }}
                     className="absolute top-2 right-2 w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-red-600 backdrop-blur-md text-white text-xs font-bold border border-white/20 flex items-center justify-center transition-all opacity-95 sm:opacity-0 group-hover:opacity-100 active:scale-90 cursor-pointer shadow-sm"
@@ -899,6 +1032,7 @@ export default function AdminPage() {
                     onClick={() => {
                       const target = inspectingPost;
                       setInspectingPost(null);
+                      setDeleteError(null);
                       setPostToDelete(target);
                     }}
                     className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
@@ -943,6 +1077,12 @@ export default function AdminPage() {
               <p className="text-xs text-neutral-500 mt-1 mb-5">
                 Se borrará de la galería pública inmediatamente.
               </p>
+
+              {deleteError && (
+                <p className="mb-4 text-[11px] font-medium text-red-600 bg-red-50 px-3 py-2 rounded-xl border border-red-200/70">
+                  {deleteError}
+                </p>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <button

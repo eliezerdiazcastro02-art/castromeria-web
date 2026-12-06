@@ -1,11 +1,39 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-
-const customPostsPath = path.join(process.cwd(), "data", "customPosts.json");
+import { callAdminEdge, getAdminCookieToken } from "@/lib/supabaseGallery";
 
 export async function POST(req: Request) {
   try {
+    const token = await getAdminCookieToken();
+    if (!token) {
+      return NextResponse.json(
+        { success: false, error: "Sesión expirada. Vuelve a ingresar tu PIN." },
+        { status: 401 }
+      );
+    }
+
+    const contentType = req.headers.get("content-type") || "";
+
+    // Primary path: direct-to-storage upload already completed on client, save metadata in DB
+    if (contentType.includes("application/json")) {
+      const body = await req.json();
+      const { status, data } = await callAdminEdge(
+        "upload-and-create-post",
+        {
+          title: body.title,
+          category: body.category,
+          categoryLabel: body.categoryLabel,
+          material: body.material,
+          tolerancia: body.tolerancia,
+          description: body.description,
+          imageUrl: body.imageUrl,
+          storagePath: body.storagePath,
+        },
+        token
+      );
+      return NextResponse.json(data, { status });
+    }
+
+    // Fallback path: FormData upload (< 4MB) proxied to Supabase Storage via Edge Function
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     const title = ((formData.get("title") as string) || "Pieza Fabricada").trim();
@@ -17,61 +45,44 @@ export async function POST(req: Request) {
     const description = rawDesc || "Fabricación a medida realizada en taller Castromeria.";
 
     if (!file) {
-      return NextResponse.json({ error: "No se seleccionó ningún archivo de imagen" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "No se seleccionó ningún archivo de imagen" },
+        { status: 400 }
+      );
     }
 
     if (!category || category === "all" || category === "general") {
-      return NextResponse.json({ error: "La categoría es obligatoria para publicar la foto." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "La categoría es obligatoria para publicar la foto." },
+        { status: 400 }
+      );
     }
 
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const base64Data = Buffer.from(bytes).toString("base64");
 
-    // Ensure uploads directory exists
-    const uploadDir = path.join(process.cwd(), "public", "gallery_uploads");
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
+    const { status, data } = await callAdminEdge(
+      "upload-and-create-post",
+      {
+        base64Data,
+        contentType: file.type || "image/jpeg",
+        filename: file.name,
+        title,
+        category,
+        categoryLabel,
+        material,
+        tolerancia,
+        description,
+      },
+      token
+    );
 
-    // Safe sanitized unique filename
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const filename = `${Date.now()}-${safeName}`;
-    const filePath = path.join(uploadDir, filename);
-
-    fs.writeFileSync(filePath, buffer);
-
-    const newPost = {
-      id: `custom-${Date.now()}`,
-      title,
-      category,
-      categoryLabel,
-      image: `/gallery_uploads/${filename}`,
-      material,
-      tolerancia,
-      description,
-      likes: 1,
-      featured: true,
-      createdAt: new Date().toISOString(),
-    };
-
-    // Save to customPosts.json
-    let existingPosts: any[] = [];
-    if (fs.existsSync(customPostsPath)) {
-      try {
-        const raw = fs.readFileSync(customPostsPath, "utf-8");
-        existingPosts = JSON.parse(raw);
-      } catch (e) {
-        existingPosts = [];
-      }
-    }
-
-    // Prepend new post
-    const updated = [newPost, ...existingPosts];
-    fs.writeFileSync(customPostsPath, JSON.stringify(updated, null, 2));
-
-    return NextResponse.json({ success: true, post: newPost });
+    return NextResponse.json(data, { status });
   } catch (error: any) {
     console.error("Upload error:", error);
-    return NextResponse.json({ error: error.message || "Error al subir la imagen" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: error?.message || "Error al subir la imagen" },
+      { status: 500 }
+    );
   }
 }
