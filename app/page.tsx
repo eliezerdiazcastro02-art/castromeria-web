@@ -310,9 +310,9 @@ Equipos especiales, dispositivos de precisión y maquinaria industrial fabricada
 
 <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 text-left hover:shadow-md transition-shadow">
 
-<div className="h-60 sm:h-72 bg-white rounded-2xl mb-6 overflow-hidden relative flex items-center justify-center p-3 border border-gray-100">
+<div className="h-60 sm:h-72 bg-white rounded-2xl mb-6 overflow-hidden relative border border-gray-100">
 
-<img alt="Mobiliario y Equipos en Acero Inoxidable" className="w-full h-full object-contain" src="/mobiliario_inox_portada.jpg"/>
+<img alt="Mobiliario y Equipos en Acero Inoxidable" className="w-full h-full object-cover object-top" src="/mobiliario_inox_portada.jpg"/>
 
 </div>
 
