@@ -1,9 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
-import { useEffect } from "react";
 import Link from "next/link";
 
 export default function ServiciosPage() {
@@ -27,7 +27,7 @@ export default function ServiciosPage() {
       slug: "impresion-3d",
       title: "Impresión 3D.",
       desc: "Prototipos funcionales y piezas únicas con precisión milimétrica. Rápido y sin moldes.",
-      img: "/laser_cutting_sparks.png"
+      img: "/industrial_3d_print.jpg"
     },
     {
       slug: "anodizado-teflonado",
@@ -52,17 +52,18 @@ export default function ServiciosPage() {
   return (
     <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] font-sans selection:bg-red-500 selection:text-white">
       <Navbar />
+      <main>
 
       {/* Hero Section */}
       <section className="relative pt-48 pb-20 px-6 flex flex-col items-center justify-center">
         <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={appleSpring}
           className="text-center max-w-4xl mx-auto z-10"
         >
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-8 leading-[1.05]">
-            Todo lo que hacemos.
+            Servicios industriales.
           </h1>
           <p className="text-xl md:text-2xl text-gray-500 max-w-2xl mx-auto leading-relaxed font-medium">
             Del boceto a la pieza terminada. Fabricación avanzada bajo un mismo techo.
@@ -84,7 +85,7 @@ export default function ServiciosPage() {
               className="w-full md:w-1/2"
             >
               <div className="relative aspect-[4/3] rounded-[2rem] overflow-hidden shadow-2xl bg-gray-100 border border-black/5">
-                <img 
+                <Image fill sizes="(min-width: 1152px) 504px, (min-width: 768px) 45vw, 95vw"
                   src={service.img} 
                   alt={service.title} 
                   className="w-full h-full object-cover"
@@ -106,7 +107,7 @@ export default function ServiciosPage() {
               <p className="text-lg text-gray-500 leading-relaxed mb-8">
                 {service.desc}
               </p>
-              <Link href={`/servicios/${service.slug}`} className="inline-flex items-center justify-center px-6 py-3 rounded-full text-[#E5252A] bg-red-50 hover:bg-red-100 transition-colors font-semibold text-base">
+              <Link aria-label={"Ver detalles de " + service.title} href={`/servicios/${service.slug}`} className="inline-flex items-center justify-center px-6 py-3 rounded-full text-[#E5252A] bg-red-50 hover:bg-red-100 transition-colors font-semibold text-base">
                 Ver detalles
                 <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
               </Link>
@@ -140,6 +141,7 @@ export default function ServiciosPage() {
         </motion.div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

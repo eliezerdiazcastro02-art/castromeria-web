@@ -1,13 +1,10 @@
-import { Metadata } from 'next';
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: 'Contacto',
-  description: 'Comunícate con Castromeria SRL para cotizaciones y consultas. WhatsApp: 809-995-6395.',
-  openGraph: {
-    title: 'Contacto | Castromeria SRL',
-    description: 'Comunícate con Castromeria SRL para cotizaciones y consultas. WhatsApp: 809-995-6395.',
-  }
-};
+export const metadata = pageMetadata(
+  "/contacto",
+  "Contacto y cotizaciones en Santo Domingo",
+  "Solicita una cotización de fabricación, diseño o mecanizado CNC por WhatsApp al 809-995-6395. Consulta nuestros horarios y ubicación en Santo Domingo.",
+);
 
 export default function ContactoLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

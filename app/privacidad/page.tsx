@@ -1,11 +1,12 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Política de Privacidad | Castromeria",
-  description: "Política de privacidad y manejo de datos de Castromeria SRL.",
-};
+export const metadata = pageMetadata(
+  "/privacidad",
+  "Política de privacidad",
+  "Conoce cómo Castromeria SRL gestiona la información que compartes al contactar con nuestro taller industrial.",
+);
 
 export default function Privacidad() {
   return (

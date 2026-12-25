@@ -241,7 +241,7 @@ export default function GaleriaClient({
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     className="w-full h-full object-cover sm:group-hover:scale-105 transition-transform duration-300 ease-out"
                     loading={index < 4 ? "eager" : "lazy"}
-                    priority={index < 4}
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     unoptimized={post.image.startsWith("blob:") || post.image.startsWith("data:")}
                   />
 
@@ -372,7 +372,11 @@ export default function GaleriaClient({
               >
                 {/* IMAGEN PURA */}
                 <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black/40">
-                  <img
+                  <Image
+                    width={1440}
+                    height={1440}
+                    sizes="(min-width: 960px) 896px, 96vw"
+                    loading="eager"
                     src={activeModalPost.image}
                     alt={activeModalPost.title}
                     decoding="async"
@@ -385,7 +389,7 @@ export default function GaleriaClient({
 
                   {/* Logo Castromeria abajo a la izquierda */}
                   <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/95 backdrop-blur-md p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] border border-white/90 flex items-center justify-center pointer-events-none">
-                    <img
+                    <Image width={48} height={48}
                       src="/logo_secundario.png"
                       alt="Castromeria Insignia"
                       className="w-full h-full object-contain"

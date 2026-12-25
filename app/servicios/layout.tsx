@@ -1,13 +1,11 @@
-import { Metadata } from 'next';
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: 'Servicios',
-  description: 'Ofrecemos diseño industrial, fabricación, impresión 3D, anodizado y teflonado en República Dominicana.',
-  openGraph: {
-    title: 'Servicios | Castromeria SRL',
-    description: 'Ofrecemos diseño industrial, fabricación, impresión 3D, anodizado y teflonado en República Dominicana.',
-  }
-};
+export const metadata = pageMetadata(
+  "/servicios",
+  "Servicios de fabricación y diseño industrial",
+  "Explora nuestros servicios de mecanizado CNC, diseño industrial, impresión 3D, anodizado, teflonado y asesoría técnica en República Dominicana.",
+  "/real_welding.jpg",
+);
 
 export default function ServiciosLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

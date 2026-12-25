@@ -1,11 +1,12 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Aviso Legal | Castromeria",
-  description: "Aviso Legal e información corporativa de Castromeria SRL.",
-};
+export const metadata = pageMetadata(
+  "/legal",
+  "Aviso legal",
+  "Información corporativa y condiciones de uso del sitio web de Castromeria SRL en República Dominicana.",
+);
 
 export default function Legal() {
   return (

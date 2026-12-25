@@ -1,135 +1,29 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-
+import Link from "next/link";
+import Image from "next/image";
+import laserCutter from "./laser-cutter.webp";
+import * as motion from "framer-motion/client";
 import Navbar from "@/components/Navbar";
-
 import Footer from "@/components/Footer";
+import ClientLogos from "@/components/ClientLogos";
+import Testimonials from "@/components/Testimonials";
 import AppleShowcase from "@/components/AppleShowcase";
+import { BusinessSchema } from "@/components/StructuredData";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  "/",
+  "Taller industrial y mecanizado CNC en Santo Domingo",
+  "Diseño industrial, fabricación de piezas, corte láser, soldadura e impresión 3D en Santo Domingo, República Dominicana. Cotiza tu proyecto con Castromeria.",
+);
 
 export default function Home() {
-
-
-
-  const testimonials = [
-    {
-      quote: "Fabricamos engranajes a medida con precisión micrométrica. Las fallas en línea de producción bajaron a cero.",
-      author: "Sector Médico",
-      role: "Zona Franca Industrial",
-      image: "/logos/Edwards.png"
-    },
-    {
-      quote: "Con impresión 3D, validamos prototipos funcionales en días en lugar de semanas. Ahorramos meses de desarrollo.",
-      author: "Sector Farmacéutico",
-      role: "Laboratorio Nacional",
-      image: "/logos/acromax.png"
-    },
-    {
-      quote: "El acabado de anodizado superó nuestras expectativas. Las piezas resisten ambientes extremos y lucen impecables.",
-      author: "Sector Automotriz",
-      role: "Distribuidor Nacional",
-      image: "/logos/sdm.svg"
-    }
-  ];
-
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 6000); // 6 seconds per slide
-    return () => clearInterval(timer);
-  }, [testimonials.length]);
-
-  // Motor GPU Acelerado para la cinta de logos (Cero judder, 100% fluido)
-  const marqueeRef = useRef<HTMLDivElement>(null);
-  const pos = useRef(0);
-  const isDragging = useRef(false);
-  const startX = useRef(0);
-  const isHovered = useRef(false);
-
-  useEffect(() => {
-    const track = marqueeRef.current;
-    if (!track) return;
-
-    let groupWidth = (track.firstChild as HTMLElement)?.offsetWidth || 0;
-    const onResize = () => { groupWidth = (track.firstChild as HTMLElement)?.offsetWidth || 0; };
-    window.addEventListener('resize', onResize);
-
-    // Handlers para drag sobre el transform (GPU)
-    const onPointerDown = (e: PointerEvent) => {
-      isDragging.current = true;
-      startX.current = e.clientX;
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging.current) return;
-      const delta = e.clientX - startX.current;
-      pos.current += delta;
-      startX.current = e.clientX;
-    };
-    const onPointerUpOrLeave = () => {
-      isDragging.current = false;
-    };
-    
-    const onMouseEnter = () => { isHovered.current = true; };
-    const onMouseLeave = () => { isHovered.current = false; isDragging.current = false; };
-
-    // Add listeners to the parent element to capture events more reliably
-    const container = track.parentElement;
-    if (container) {
-      container.addEventListener('pointerdown', onPointerDown);
-      window.addEventListener('pointermove', onPointerMove);
-      window.addEventListener('pointerup', onPointerUpOrLeave);
-      container.addEventListener('mouseenter', onMouseEnter);
-      container.addEventListener('mouseleave', onMouseLeave);
-    }
-
-    let animationFrameId: number;
-
-    const loop = () => {
-      if (!isDragging.current && !isHovered.current) {
-        // Velocidad suave interpolada por GPU (1.5 px/frame = ~90px/s)
-        // Ya no salta, porque se usan sub-píxeles
-        const speed = window.innerWidth > 1024 ? 1.5 : 1; 
-        pos.current -= speed;
-      }
-
-      if (groupWidth > 0) {
-        // Lógica de loop infinito bidireccional
-        if (pos.current <= -groupWidth) {
-          pos.current += groupWidth;
-        } else if (pos.current > 0) {
-          pos.current -= groupWidth;
-        }
-      }
-
-      // El secreto de la fluidez absoluta: transform3d en la tarjeta gráfica
-      track.style.transform = `translate3d(${pos.current}px, 0, 0)`;
-      animationFrameId = requestAnimationFrame(loop);
-    };
-
-    animationFrameId = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', onResize);
-      if (container) {
-        container.removeEventListener('pointerdown', onPointerDown);
-        window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUpOrLeave);
-        container.removeEventListener('mouseenter', onMouseEnter);
-        container.removeEventListener('mouseleave', onMouseLeave);
-      }
-    };
-  }, []);
-
   return (
 
     <div className="bg-gray-50 text-gray-900 font-sans antialiased overflow-x-clip">
 
+<BusinessSchema />
 <Navbar />
+<main>
 
 <section className="relative pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-32 lg:pb-16 overflow-hidden bg-transparent min-h-[82vh] lg:min-h-[86vh] flex flex-col justify-center">
 
@@ -137,32 +31,32 @@ export default function Home() {
     <div className="absolute inset-0 z-0 bg-[#FBFBFD]">
 
       <div className="absolute inset-0 overflow-hidden">
-        {/* Contenedor de la Imagen: 
+        {/* Contenedor de la Imagen:
             En Móvil: Ocupa el 55% inferior, con un corte diagonal en la parte superior.
             En PC: Ocupa el 48% derecho, dejando despejado el lado izquierdo para el texto.
         */}
-        <div 
+        <div
           className="absolute bottom-0 right-0 w-full h-[55%] lg:h-full lg:inset-y-0 lg:w-[48%] xl:w-[46%] [clip-path:polygon(0_12%,100%_0,100%_100%,0_100%)] lg:[clip-path:polygon(16%_0,100%_0,100%_100%,0_100%)]"
         >
-          <img src="/laser_cutter.jpg" alt="Laser Cutting" className="absolute inset-0 w-full h-full object-cover object-center" />
+          <Image fill preload unoptimized src={laserCutter} alt="Corte láser de una pieza metálica" className="absolute inset-0 w-full h-full object-cover object-center" />
           {/* Overlay oscuro sutil para que la imagen no queme la pantalla */}
           <div className="absolute inset-0 bg-black/15"></div>
 
           {/* Líneas separadoras (Efecto de 3 paneles) - Solo visibles en PC */}
-          <div 
-            className="hidden lg:block absolute -top-10 -bottom-10 w-4 bg-[#FBFBFD]" 
+          <div
+            className="hidden lg:block absolute -top-10 -bottom-10 w-4 bg-[#FBFBFD]"
             style={{ left: "33%", transform: "skewX(-10deg)" }}
           ></div>
-          <div 
-            className="hidden lg:block absolute -top-10 -bottom-10 w-4 bg-[#FBFBFD]" 
+          <div
+            className="hidden lg:block absolute -top-10 -bottom-10 w-4 bg-[#FBFBFD]"
             style={{ left: "66%", transform: "skewX(-10deg)" }}
           ></div>
         </div>
 
         {/* Gradientes protectores para fusionar la imagen con el fondo blanco */}
-        
+
         {/* Móvil: Gradiente vertical suave desde arriba para fusionar el borde diagonal */}
-        <div className="block lg:hidden absolute bottom-0 left-0 w-full h-[55%] bg-gradient-to-b from-[#FBFBFD] via-[#FBFBFD]/40 to-transparent z-10 pointer-events-none"></div>
+        <div className="block lg:hidden absolute bottom-0 left-0 w-full h-[55%] bg-gradient-to-b from-[#FBFBFD] via-[#FBFBFD]/75 via-35% to-transparent to-80% z-10 pointer-events-none"></div>
 
         {/* PC: Gradiente horizontal para garantizar que el texto tenga fondo 100% nítido */}
         <div className="hidden lg:block absolute inset-y-0 right-[44%] w-[22%] bg-gradient-to-r from-[#FBFBFD] via-[#FBFBFD]/90 to-transparent z-10 pointer-events-none"></div>
@@ -172,97 +66,42 @@ export default function Home() {
 
   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full pb-6 lg:pb-0">
 
-    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.8, delay: 0.1, staggerChildren: 0.1 }} className="max-w-xl lg:max-w-[540px] xl:max-w-[580px]">
+    <div className="max-w-xl lg:max-w-[540px] xl:max-w-[580px]">
 
-      <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.8, delay: 0.2 }} className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-black tracking-tight text-slate-900 mb-4 sm:mb-5 leading-[1.1]">
+      <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-black tracking-tight text-slate-900 mb-4 sm:mb-5 leading-[1.1]">
 
         Ingeniería y fabricación{" "}
         <span className="block mt-1 sm:mt-1.5 bg-gradient-to-r from-red-600 via-rose-600 to-red-500 bg-clip-text text-transparent">
           que transforman tus ideas.
         </span>
 
-      </motion.h1>
+      </h1>
 
-      <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.8, delay: 0.3 }} className="text-sm sm:text-base lg:text-[17px] text-slate-600 mb-6 sm:mb-8 max-w-lg leading-relaxed font-normal">
+      <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 mb-6 sm:mb-8 max-w-lg leading-relaxed font-normal">
 
-        Fabricamos mobiliario industrial, estructuras y proyectos a medida en acero inoxidable y acero negro. Integramos ingeniería, diseño industrial, tecnología CNC, impresión 3D y acabados especializados.
+        En Santo Domingo fabricamos piezas, mobiliario y estructuras de acero inoxidable y acero negro a medida. Integramos diseño industrial, mecanizado CNC, impresión 3D y acabados especializados.
 
-      </motion.p>
+      </p>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.8, delay: 0.4 }} className="flex flex-row items-center gap-3 sm:gap-4 flex-wrap">
+      <div className="flex flex-row items-center gap-3 sm:gap-4 flex-wrap">
 
         <motion.a whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} transition={{ type: "spring", bounce: 0, duration: 0.3 }} className="inline-flex items-center justify-center px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-white bg-red-600 hover:bg-red-700 transition-all shadow-[0_6px_20px_rgba(220,38,38,0.28)] hover:shadow-[0_8px_25px_rgba(220,38,38,0.38)] font-semibold text-sm sm:text-base cursor-pointer" href="https://wa.me/18099956395?text=Hola,%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto." target="_blank" rel="noopener noreferrer">
           Cotizar Proyecto
         </motion.a>
 
-        <motion.a whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} transition={{ type: "spring", bounce: 0, duration: 0.3 }} className="inline-flex items-center justify-center px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-slate-800 bg-white/90 backdrop-blur-md hover:bg-white transition-all shadow-sm hover:shadow-md font-semibold text-sm sm:text-base border border-slate-200/80 cursor-pointer" href="/servicios">
+        <Link className="inline-flex items-center justify-center px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-slate-800 bg-white/90 backdrop-blur-md hover:bg-white transition-all shadow-sm hover:shadow-md font-semibold text-sm sm:text-base border border-slate-200/80 cursor-pointer motion-safe:hover:scale-[1.04] motion-safe:active:scale-95" href="/servicios">
           Ver Servicios
-        </motion.a>
+        </Link>
 
-      </motion.div>
+      </div>
 
-    </motion.div>
+    </div>
 
   </div>
 
 </section>
 
-  <div className="mt-12 sm:mt-16 lg:mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-    {/* Real Brand Logos - Infinite JS Marquee (GPU Accelerated + Swipeable) */}
-    <div className="relative group w-full overflow-hidden opacity-80 cursor-grab active:cursor-grabbing select-none" style={{ touchAction: 'pan-y' }}>
-      {/* Gradient masks for smooth fade in/out (Disabled on mobile so it doesn't block touch) */}
-      <div className="absolute top-0 bottom-0 left-0 w-8 md:w-32 bg-gradient-to-r from-[#FBFBFD] to-transparent z-10 pointer-events-none hidden lg:block"></div>
-      <div className="absolute top-0 bottom-0 right-0 w-8 md:w-32 bg-gradient-to-l from-[#FBFBFD] to-transparent z-10 pointer-events-none hidden lg:block"></div>
-
-      <div 
-        ref={marqueeRef}
-        className="flex w-max py-4 items-center will-change-transform" 
-      >
-        {Array(4).fill(0).map((_, i) => (
-          <div key={i} className="flex flex-shrink-0 items-center gap-8 sm:gap-12 md:gap-16 lg:gap-24 px-4 sm:px-6 md:px-8 lg:px-12 whitespace-nowrap pointer-events-none">
-              {/* Edwards Lifesciences */}
-              <img alt="Edwards Lifesciences" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/Edwards.png"/>
-
-              {/* Medtronic */}
-              <img alt="Medtronic" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/Medtronic.png"/>
-
-              {/* B BRAUN */}
-              <img alt="B Braun" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/bbraun.svg"/>
-
-              {/* MicroPort */}
-              <img alt="MicroPort" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/microport.png"/>
-
-              {/* INTEC */}
-              <img alt="INTEC" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/intec.svg"/>
-
-              {/* Santo Domingo Motors */}
-              <img alt="Santo Domingo Motors" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/sdm.svg"/>
-
-              {/* POMA */}
-              <img alt="POMA" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/poma.png"/>
-
-              {/* Mallen */}
-              <img alt="Mallen" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/MALLEN.png"/>
-
-              {/* Acromax */}
-              <img alt="Acromax" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/acromax.png" />
-              
-              {/* Valiente Fernandez */}
-              <img alt="Valiente Fernandez" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/valiente.png"/>
-              
-              {/* Plasticos Duralon */}
-              <img alt="Plasticos Duralon" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/duralon.png"/>
-
-              {/* Ingredientes */}
-              <img alt="Ingredientes" className="w-36 sm:w-44 md:w-52 lg:w-64 h-14 sm:h-16 md:h-20 lg:h-24 object-contain mix-blend-multiply transition-all duration-300 flex-shrink-0 grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-active:grayscale-0 group-active:opacity-100" src="/logos/Ingrediente.png"/>
-            </div>
-          ))}
-      </div>
-    </div>
-
-  </div>
-
+    <ClientLogos />
 <section className="py-24 bg-gray-50">
 
 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -285,7 +124,7 @@ export default function Home() {
 
 <div className="h-60 sm:h-72 bg-white rounded-2xl mb-6 overflow-hidden relative border border-gray-100">
 
-<img alt="Fabricación de Maquinaria Industrial" className="w-full h-full object-cover" src="/maquinaria_fabricada_portada.jpg"/>
+<Image fill sizes="(min-width: 1024px) 430px, (min-width: 768px) 45vw, 88vw" alt="Fabricación de maquinaria industrial" className="w-full h-full object-cover" src="/maquinaria_fabricada_portada.jpg"/>
 
 </div>
 
@@ -312,7 +151,7 @@ Equipos especiales, dispositivos de precisión y maquinaria industrial fabricada
 
 <div className="h-60 sm:h-72 bg-white rounded-2xl mb-6 overflow-hidden relative border border-gray-100">
 
-<img alt="Mobiliario y Equipos en Acero Inoxidable" className="w-full h-full object-contain" src="/mobiliario_inox_portada.jpg"/>
+<Image fill sizes="(min-width: 1024px) 430px, (min-width: 768px) 45vw, 88vw" alt="Armario de acero inoxidable con casilleros individuales" className="w-full h-full object-contain" src="/mobiliario_inox_portada.jpg"/>
 
 </div>
 
@@ -383,7 +222,7 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
 
 <div className="relative h-96 lg:h-[500px] w-full rounded-2xl overflow-hidden bg-black/50 border border-white/10 shadow-2xl">
 
-<img alt="Castromeria Soluciones" className="w-full h-full object-cover opacity-90" src="/solucion_manufactura.jpg"/>
+<Image fill sizes="(min-width: 1024px) 540px, 92vw" alt="Soluciones de manufactura industrial" className="w-full h-full object-cover opacity-90" src="/solucion_manufactura.jpg"/>
 
 </div>
 
@@ -449,9 +288,9 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
 
 <div className="mt-16 text-center">
 
-<a className="inline-flex items-center justify-center px-8 py-3.5 border border-transparent text-sm font-semibold rounded-full text-white bg-red-600 hover:bg-red-700 transition-colors shadow-lg" href="/servicios">
+<Link prefetch={false} className="inline-flex items-center justify-center px-8 py-3.5 border border-transparent text-sm font-semibold rounded-full text-white bg-red-600 hover:bg-red-700 transition-colors shadow-lg" href="/servicios">
             Explorar Servicios
-          </a>
+          </Link>
 
 </div>
 
@@ -516,7 +355,7 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
             <div className="w-14 h-14 rounded-full bg-white shadow-md flex items-center justify-center border border-gray-100 relative z-20">
               {/* Static Red Ring around the logo */}
               <div className="absolute inset-[-4px] rounded-full border-[3px] border-red-500 z-0" />
-              <img src="/logo.jpg" alt="Castromeria Logo" className="w-8 h-8 object-contain relative z-10" />
+              <Image width={32} height={32} src="/logo.jpg" alt="Castromeria Logo" className="w-8 h-8 object-contain relative z-10" />
             </div>
 
             {/* Logos positioned exactly on the horizontal line (Same layout PC and Mobile) */}
@@ -540,7 +379,7 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
                 }
               `}</style>
               <div className="flex gap-6 md:gap-8 w-max">
-                {[0, 1, 2, 3, 4, 5, 6].map((group) => (
+                {[0, 1, 2, 3].map((group) => (
                   <div key={group} className="flex gap-6 md:gap-8 shrink-0 flawless-marquee" aria-hidden={group !== 0 ? "true" : undefined}>
                     {[
                       "/parts/part_1.jpg", "/parts/part_2.jpg", "/parts/part_3.jpg", "/parts/part_4.jpg",
@@ -548,7 +387,7 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
                       "/parts/part_9.jpg", "/parts/part_10.jpg", "/parts/part_11.jpg", "/parts/part_12.jpg"
                     ].map((imgUrl, n) => (
                       <div key={`${group}-${n}`} className="w-12 h-12 flex-shrink-0 bg-white rounded-full flex items-center justify-center border border-gray-200 shadow-sm relative z-20 overflow-hidden">
-                        <img src={imgUrl} alt={`Model ${n}`} className="w-full h-full object-cover" />
+                        <Image width={48} height={48} src={imgUrl} alt="" className="w-full h-full object-cover" />
                       </div>
                     ))}
                   </div>
@@ -566,42 +405,7 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
 
 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-<div className="flex flex-col items-center text-center mb-32 max-w-4xl mx-auto h-[280px] relative">
-  <AnimatePresence mode="wait">
-    <motion.div
-      key={currentTestimonial}
-      initial={{ opacity: 0, x: 50 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -50 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute inset-0 flex flex-col items-center justify-center w-full px-4"
-    >
-      <blockquote className="text-2xl md:text-3xl font-semibold text-gray-900 leading-snug mb-8">
-        &quot;{testimonials[currentTestimonial].quote}&quot;
-      </blockquote>
-      <div className="flex items-center justify-center gap-4 text-left">
-        <img alt={testimonials[currentTestimonial].author} className="w-14 h-14 rounded-2xl object-contain mix-blend-multiply bg-gray-50 p-2 shadow-sm" src={testimonials[currentTestimonial].image}/>
-        <div>
-          <div className="font-bold text-gray-900">{testimonials[currentTestimonial].author}</div>
-          <div className="text-gray-500 text-sm">{testimonials[currentTestimonial].role}</div>
-        </div>
-      </div>
-    </motion.div>
-  </AnimatePresence>
-  
-  <div className="absolute -bottom-10 flex justify-center gap-3">
-    {testimonials.map((_, index) => (
-      <button
-        key={index}
-        onClick={() => setCurrentTestimonial(index)}
-        className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-          currentTestimonial === index ? "bg-red-600 w-8" : "bg-gray-300 hover:bg-gray-400"
-        }`}
-        aria-label={`Ver testimonio ${index + 1}`}
-      />
-    ))}
-  </div>
-</div>
+    <Testimonials />
       </div>
     </section>
 
@@ -633,6 +437,7 @@ Autolockers, armarios, mesas y estructuras funcionales en acero inoxidable y met
 
 </section>
 
+</main>
 <Footer />
 
     </div>

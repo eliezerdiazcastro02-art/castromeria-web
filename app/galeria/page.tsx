@@ -6,6 +6,15 @@ import {
   fetchPublicPosts,
 } from "@/lib/supabaseGallery";
 
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  "/galeria",
+  "Galería de trabajos de fabricación y mecanizado CNC",
+  "Explora piezas mecanizadas, engranajes, dispositivos de sujeción y proyectos de fabricación realizados por el taller de Castromeria.",
+  "/showcase_card_1_hires.jpg",
+);
+
 export const dynamic = "force-dynamic";
 
 export default async function GaleriaPage() {

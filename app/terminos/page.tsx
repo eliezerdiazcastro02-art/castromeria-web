@@ -1,11 +1,12 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Términos de Uso | Castromeria",
-  description: "Términos y condiciones de uso de Castromeria SRL.",
-};
+export const metadata = pageMetadata(
+  "/terminos",
+  "Términos de uso",
+  "Consulta los términos de uso del sitio web y las condiciones de las solicitudes de servicio a Castromeria SRL.",
+);
 
 export default function Terminos() {
   return (

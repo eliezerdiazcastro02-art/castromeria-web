@@ -1,13 +1,11 @@
-import { Metadata } from 'next';
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: 'Producto - Grúas y Plataformas',
-  description: 'Alquiler de grúas y plataformas elevadoras para trabajos de elevación y altura con Elevora y Castromeria.',
-  openGraph: {
-    title: 'Grúas y Plataformas | Castromeria SRL',
-    description: 'Alquiler de grúas y plataformas elevadoras para trabajos de elevación y altura con Elevora y Castromeria.',
-  }
-};
+export const metadata = pageMetadata(
+  "/tienda",
+  "Alquiler de grúas y plataformas en República Dominicana",
+  "Conoce el servicio de alquiler de equipos de elevación de Castromeria y Elevora para obras y montajes industriales en República Dominicana.",
+  "/grua_spider_1.png",
+);
 
 export default function TiendaLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

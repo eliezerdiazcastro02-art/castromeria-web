@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { useState, useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import Link from "next/link";
-import { initialGalleryPosts } from "@/data/galleryPosts";
+import { initialGalleryPosts, type GalleryPost } from "@/data/galleryPosts";
 
 interface FeaturedCard {
   id: string;
   title: string;
-  categoryId: string;
   image: string;
   href: string;
 }
@@ -16,41 +16,64 @@ interface FeaturedCard {
 const defaultProjects: FeaturedCard[] = initialGalleryPosts.map((post) => ({
   id: post.id,
   title: post.title,
-  categoryId: post.category,
   image: post.image,
   href: "/galeria",
 }));
+
+function ProjectPhoto({ project }: { project: FeaturedCard }) {
+  const local = project.image.startsWith("/");
+  const storage = project.image.startsWith("https://fuasovsyfvutzvdyfeod.supabase.co/storage/v1/object/public/");
+  return (
+    <Image
+      fill
+      sizes="(min-width: 768px) 380px, (min-width: 640px) 320px, 250px"
+      unoptimized={!local && !storage}
+      src={project.image}
+      alt={project.title}
+      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      draggable={false}
+    />
+  );
+}
 
 export default function AppleShowcase() {
   const [projects, setProjects] = useState<FeaturedCard[]>(defaultProjects);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const loadLatestPosts = () => {
-    fetch("/api/admin/posts")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
-          const cards: FeaturedCard[] = data.posts.map((p: any) => ({
-            id: p.id,
-            title: p.title || "Pieza Fabricada",
-            categoryId: p.category || "general",
-            image: p.image,
-            href: "/galeria",
-          }));
-          setProjects(cards);
-        }
-      })
-      .catch((err) => console.warn("Could not load latest gallery posts for showcase", err));
-  };
+  const root = useRef<HTMLElement>(null);
+  const nearby = useInView(root, { margin: "600px 0px" });
 
   useEffect(() => {
+    if (!nearby) return;
+    const controller = new AbortController();
+    const loadLatestPosts = () => {
+      fetch("/api/admin/posts", { signal: controller.signal })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
+            const cards: FeaturedCard[] = data.posts.map((p: GalleryPost) => ({
+              id: p.id,
+              title: p.title || "Pieza Fabricada",
+              image: p.image,
+              href: "/galeria",
+            }));
+            setProjects(cards);
+            setCurrentIndex(index => index % cards.length);
+          }
+        })
+        .catch((err) => {
+          if (!controller.signal.aborted) console.warn("Could not load latest gallery posts for showcase", err);
+        });
+    };
     loadLatestPosts();
 
     // Actualiza automáticamente si se suben fotos en otra pestaña
-    const handleFocus = () => loadLatestPosts();
-    window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
-  }, []);
+    window.addEventListener("focus", loadLatestPosts);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", loadLatestPosts);
+    };
+  }, [nearby]);
 
   const handlePrev = () => {
     if (projects.length === 0) return;
@@ -132,7 +155,7 @@ export default function AppleShowcase() {
   };
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto overflow-hidden">
+    <section ref={root} className="py-20 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto overflow-hidden">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -150,6 +173,7 @@ export default function AppleShowcase() {
       <div className="flex items-center justify-center mb-10 sm:mb-14">
         <Link
           href="/galeria"
+          aria-label="Ver más trabajos en la galería"
           className="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 border border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white inline-flex items-center gap-1.5 shadow-2xs hover:shadow-sm active:scale-95 cursor-pointer"
         >
           <span>Ver más</span>
@@ -164,6 +188,7 @@ export default function AppleShowcase() {
       >
         {projects.map((project, idx) => {
           const { x, scale, zIndex, opacity, rotateY, isCenter, isVisible } = getCardProps(idx);
+          if (!isVisible) return null;
 
           return (
             <motion.div
@@ -190,28 +215,16 @@ export default function AppleShowcase() {
                 isCenter
                   ? "shadow-[0_25px_60px_-12px_rgba(0,0,0,0.35)] ring-1 ring-black/5 cursor-pointer"
                   : "shadow-[0_15px_35px_-8px_rgba(0,0,0,0.2)] cursor-pointer hover:opacity-100"
-              } ${!isVisible ? "pointer-events-none" : ""}`}
+              }`}
             >
               {isCenter ? (
                 <Link href={project.href} className="block w-full h-full relative group">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    draggable={false}
-                  />
-                  {/* Subtle glass reflection effect on center card */}
+                  <ProjectPhoto project={project} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
                 </Link>
               ) : (
                 <div className="w-full h-full relative">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover"
-                    draggable={false}
-                  />
-                  {/* Slight dark overlay on background cards for depth */}
+                  <ProjectPhoto project={project} />
                   <div className="absolute inset-0 bg-black/15 transition-opacity" />
                 </div>
               )}

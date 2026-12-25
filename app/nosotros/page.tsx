@@ -1,21 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { CheckCircle2, Factory, PenTool, Zap, Users, Target, Star } from "lucide-react";
-
-const LinkedinIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={className}
-  >
-    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-  </svg>
-);
+import { Factory, Zap, Users, Target, Star } from "lucide-react";
 
 const FounderAppleBadge = () => {
   const ref = useRef(null);
@@ -56,11 +46,12 @@ export default function NosotrosPage() {
   return (
     <div className="min-h-screen bg-[#FBFBFD] text-[#1D1D1F] font-sans selection:bg-red-500 selection:text-white">
       <Navbar />
+      <main>
 
       {/* Hero Section */}
       <section className="relative pt-40 pb-20 px-6 flex flex-col items-center justify-center overflow-hidden">
         <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={appleSpring}
           className="text-center max-w-4xl mx-auto z-10"
@@ -82,7 +73,7 @@ export default function NosotrosPage() {
           transition={{ ...appleSpring, delay: 0.2 }}
           className="mt-20 relative w-full max-w-5xl aspect-[21/9] rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/40"
         >
-          <img 
+          <Image fill sizes="(min-width: 1100px) 1024px, 95vw" loading="eager"
             src="/hero_nosotros.jpg" 
             alt="Taller Castromeria" 
             className="w-full h-full object-cover"
@@ -147,9 +138,9 @@ export default function NosotrosPage() {
             transition={{ ...appleSpring, delay: 0.2 }}
             className="bg-black text-white rounded-[2rem] p-10 md:p-14 shadow-xl flex flex-col justify-between aspect-square relative overflow-hidden"
           >
-            <img 
+            <Image fill sizes="(min-width: 768px) 430px, 90vw"
               src="/subservicios/mecanizado.png"
-              alt="Precision"
+              alt=""
               className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay"
             />
             <div className="z-10 relative h-full flex flex-col justify-end">
@@ -233,10 +224,10 @@ export default function NosotrosPage() {
               <FounderAppleBadge />
 
               <div className="w-full h-full relative overflow-hidden">
-                <img 
+                <Image fill sizes="(min-width: 768px) 420px, 90vw"
                   src="/eliezer.png" 
                   alt="Eliezer Diaz Castro" 
-                  className="w-full h-full object-cover object-top grayscale mix-blend-multiply group-hover/img:scale-105 transition-transform duration-700 relative z-10"
+                  className="w-full h-full object-cover object-top grayscale mix-blend-multiply group-hover/img:scale-105 transition-transform duration-700 z-10"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#FBFBFD] via-transparent to-transparent h-full w-full z-10 pointer-events-none"></div>
               </div>
@@ -249,6 +240,7 @@ export default function NosotrosPage() {
       </section>
       
       {/* Footer minimal */}
+      </main>
       <Footer />
     </div>
   );

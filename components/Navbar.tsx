@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from 'next/link';
 import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
@@ -22,21 +23,17 @@ export default function Navbar({ autoHideOnScroll }: NavbarProps = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const [visibleOnScroll, setIsVisible] = useState(true);
   const isVisibleRef = useRef(true);
   const lastScrollY = useRef(0);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pathname = usePathname();
+  const shouldAutoHide = autoHideOnScroll ?? pathname.startsWith("/galeria");
+  const isVisible = !shouldAutoHide || visibleOnScroll;
 
   // Detección optimizada de scroll para auto-ocultar navbar en Galería (throttled con requestAnimationFrame)
   useEffect(() => {
-    const shouldAutoHide = autoHideOnScroll ?? pathname?.startsWith('/galeria');
-    if (!shouldAutoHide) {
-      setIsVisible(true);
-      isVisibleRef.current = true;
-      return;
-    }
-
+    if (!shouldAutoHide) return;
     let rafId: number | null = null;
 
     const handleScroll = () => {
@@ -91,7 +88,7 @@ export default function Navbar({ autoHideOnScroll }: NavbarProps = {}) {
       window.removeEventListener('scroll', handleScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [pathname, autoHideOnScroll, menuOpen, dropdownOpen]);
+  }, [shouldAutoHide, menuOpen, dropdownOpen]);
 
   const handleDropdownEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -124,9 +121,9 @@ export default function Navbar({ autoHideOnScroll }: NavbarProps = {}) {
       }`}>
         <Link href="/" onClick={() => window.scrollTo(0,0)} className="flex items-center gap-2 md:gap-3 group relative z-10">
           <div className="w-9 h-9 md:w-11 md:h-11 shrink-0 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.08)] border border-gray-100 flex items-center justify-center p-1 transition-transform duration-500 group-hover:scale-105">
-            <img src="/logo_secundario.png" alt="Castromeria Insignia" className="w-full h-full object-contain" />
+            <Image width={44} height={44} loading="eager" src="/logo_secundario.png" alt="Castromeria Insignia" className="w-full h-full object-contain" />
           </div>
-          <img src="/castromeria_logo.png" alt="Castromeria" className="h-6 md:h-8 shrink-0 object-contain transition-transform duration-500 group-hover:opacity-80" />
+          <Image width={817} height={305} sizes="108px" loading="eager" src="/castromeria_logo.png" alt="Castromeria" className="w-auto h-6 md:h-8 shrink-0 object-contain transition-transform duration-500 group-hover:opacity-80" />
         </Link>
 
         {/* Desktop Navigation */}

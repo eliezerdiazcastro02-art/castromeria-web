@@ -1,36 +1,14 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+import { servicesData } from "@/data/services";
+import { rentals } from "@/data/rentals";
+import { absoluteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: 'https://castromeria.com',
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 1,
-    },
-    {
-      url: 'https://castromeria.com/nosotros',
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: 'https://castromeria.com/servicios',
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: 'https://castromeria.com/contacto',
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.7,
-    },
-    {
-      url: 'https://castromeria.com/tienda',
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
+  const paths = [
+    "/", "/nosotros", "/servicios", "/galeria", "/contacto", "/tienda",
+    ...Object.keys(servicesData).map(slug => "/servicios/" + slug),
+    ...Object.keys(rentals).map(slug => "/tienda/" + slug),
+    "/legal", "/privacidad", "/terminos",
   ];
+  return paths.map(path => ({ url: absoluteUrl(path) }));
 }

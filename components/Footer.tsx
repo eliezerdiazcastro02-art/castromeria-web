@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from 'react';
 import Link from 'next/link';
 import { MapPin, Mail, Phone, FileText, Check, ExternalLink, Copy, ChevronDown } from 'lucide-react';
@@ -52,9 +53,9 @@ export default function Footer() {
           <div className="col-span-1 md:col-span-2 lg:col-span-4 mb-10 lg:mb-0">
             <Link href="/" className="flex items-center gap-3 mb-6 group inline-flex w-fit">
               <div className="w-12 h-12 md:w-14 md:h-14 shrink-0 bg-white rounded-full shadow-sm border border-gray-100 flex items-center justify-center p-1.5 transition-transform duration-500 group-hover:scale-105">
-                <img src="/logo_secundario.png" alt="Castromeria Insignia" className="w-full h-full object-contain" />
+                <Image width={44} height={44} src="/logo_secundario.png" alt="Castromeria Insignia" className="w-full h-full object-contain" />
               </div>
-              <img src="/castromeria_logo.png" alt="Castromeria" className="h-7 md:h-9 shrink-0 object-contain transition-transform duration-500 group-hover:opacity-80" />
+              <Image width={817} height={305} sizes="108px" src="/castromeria_logo.png" alt="Castromeria" className="w-auto h-7 md:h-9 shrink-0 object-contain transition-transform duration-500 group-hover:opacity-80" />
             </Link>
             <p className="text-gray-500 text-sm max-w-xs leading-relaxed mb-6">
               Diseño, fabricación e ingeniería industrial en República Dominicana.
@@ -124,21 +125,23 @@ export default function Footer() {
           
           <FooterAccordion title="Servicios">
             <ul className="space-y-3 md:space-y-4">
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/fabricacion">Fabricación</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/diseno-industrial">Diseño Industrial</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/impresion-3d">Impresión 3D</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/anodizado-teflonado">Anodizado y Teflonado</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/asesoria-tecnica">Asesoría Técnica</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/facilidades">Facilidades</a></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/fabricacion">Fabricación</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/diseno-industrial">Diseño Industrial</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/impresion-3d">Impresión 3D</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/anodizado-teflonado">Anodizado y Teflonado</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/asesoria-tecnica">Asesoría Técnica</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios/facilidades">Facilidades</Link></li>
             </ul>
           </FooterAccordion>
 
           <FooterAccordion title="Navegación">
             <ul className="space-y-3 md:space-y-4">
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/">Inicio</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/nosotros">Nosotros</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios">Servicios</a></li>
-              <li><a className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/contacto">Contacto</a></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/">Inicio</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/nosotros">Nosotros</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/servicios">Servicios</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/galeria">Galería de trabajos</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/tienda">Alquileres</Link></li>
+              <li><Link prefetch={false} className="text-gray-500 hover:text-gray-900 text-sm transition-colors block" href="/contacto">Contacto</Link></li>
             </ul>
           </FooterAccordion>
 

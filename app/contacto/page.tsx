@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Mail, MapPin, Phone, ArrowRight, Send, Clock } from "lucide-react";
 
 export default function ContactoPage() {
@@ -24,13 +25,14 @@ export default function ContactoPage() {
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] font-sans selection:bg-red-500 selection:text-white">
       <Navbar />
+      <main>
 
       {/* Hero & Bento Grid Section */}
       <section className="pt-32 md:pt-40 pb-24 px-4 sm:px-6 md:px-8 max-w-[1400px] mx-auto">
         
         {/* Left-aligned Hero (Different from the centered ones before) */}
         <motion.div 
-          initial={{ opacity: 0, x: -30 }}
+          initial={false}
           animate={{ opacity: 1, x: 0 }}
           transition={appleSpring}
           className="mb-16 md:mb-24 pl-4"
@@ -185,9 +187,9 @@ export default function ContactoPage() {
             transition={{ ...appleSpring, delay: 0.3 }}
             className="md:col-span-12 bg-white rounded-[2.5rem] p-10 shadow-sm border border-gray-100 flex flex-col justify-end min-h-[350px] relative overflow-hidden group cursor-pointer block mt-4"
           >
-            <img 
+            <Image fill sizes="(min-width: 1240px) 1180px, 94vw"
               src="/subservicios/estructuras-metalicas.png" 
-              alt="Location" 
+              alt=""
               className="absolute inset-0 w-full h-full object-cover opacity-[0.15] group-hover:scale-105 transition-transform duration-700 ease-out"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/50 to-transparent md:bg-gradient-to-r md:from-white/90 md:via-white/50 md:to-transparent"></div>
@@ -207,6 +209,7 @@ export default function ContactoPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );
